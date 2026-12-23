@@ -328,8 +328,8 @@ function makePlatter(svg,{badges,mini}){
       seenS.add(c.id);
       let o=sau.get(c.id);const pos=`translate(${c.x}px,${c.y}px)`;
       if(!o){const g=el("g",{class:"cl"});g.style.transform=pos;
-        g.innerHTML=`<use href="#i-${c.id}" x="-36" y="-36" width="72" height="72"/><text x="0" y="58" ${LABEL_FONT}></text><g class="sb"></g>`;
-        g.querySelector("text").textContent=c.label;sauces.appendChild(g);g.animate([{opacity:0,transform:pos+" scale(.6)"},{opacity:1,transform:pos+" scale(1)"}],{duration:380,easing:"cubic-bezier(.3,1.4,.5,1)"});o={g};sau.set(c.id,o)}
+        g.innerHTML=`<use href="#i-${c.id}" x="-36" y="-36" width="72" height="72"/><g class="sb"></g>`;
+        sauces.appendChild(g);g.animate([{opacity:0,transform:pos+" scale(.6)"},{opacity:1,transform:pos+" scale(1)"}],{duration:380,easing:"cubic-bezier(.3,1.4,.5,1)"});o={g};sau.set(c.id,o)}
       else o.g.style.transform=pos;
       const b=o.g.querySelector(".sb");b.style.display=c.badge?"":"none";
       if(c.badge){b.innerHTML=badgeInner(c.badge);b.setAttribute("transform","translate(28 -36)")}
@@ -351,7 +351,7 @@ function exportSVG(H,L,S){
     g+="</g>";
   }
   for(const c of S){
-    g+=`<g transform="translate(${c.x} ${c.y})"><use href="#i-${c.id}" xlink:href="#i-${c.id}" x="-36" y="-36" width="72" height="72"/><text x="0" y="58" ${LABEL_FONT}>${c.label}</text>`;
+    g+=`<g transform="translate(${c.x} ${c.y})"><use href="#i-${c.id}" xlink:href="#i-${c.id}" x="-36" y="-36" width="72" height="72"/>`;
     if(c.badge)g+=`<g transform="translate(28 -36)">${badgeInner(c.badge)}</g>`;
     g+="</g>";
   }
