@@ -97,7 +97,6 @@ main{padding-bottom:8px}
 .sizes span{font-size:.78rem;color:var(--muted)}
 .sizes button[aria-checked="true"]{border-color:var(--sea);background:var(--sea-soft);box-shadow:inset 0 0 0 1px var(--sea)}
 .sizes button[aria-checked="true"] span{color:var(--ink)}
-.sizes[data-off="1"]{opacity:.4;pointer-events:none}
 .sw{position:relative;display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);cursor:pointer}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}
 .sw-t{flex:1;min-width:0;line-height:1.25}
@@ -197,7 +196,7 @@ const ITEMS=[
   {id:"mayo",         name:"Mayonnaise",         hint:"un pot",        step:1, max:4,  kind:"sauce",   unit:["pot","pots"]}
 ];
 /* Jauge « pour deux » : points par unité (estimations, à ajuster) et seuils des paliers */
-const LABELS=["Là y a rien ma belle","On a faim là","Pour deux humains normalement constitués","On s'met bien là","Go crédit Cofinoga"];
+const LABELS=["Là y a rien ma belle","On a faim là","Pour deux humains normalement constitués","Là on parle.","Go crédit Cofinoga"];
 const BOUNDS=[0,18,30,44,58];
 const SIZES=[[5,"Trop petit"],[4,"Très petite"],[3,"Délicieux"],[2,"Très gros"],[1,"Un steak"],[0,"Beurk"]];
 const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
@@ -370,7 +369,7 @@ function svgToJpeg({svg,W,H}){
 
 /* ---------------- Contenu du plateau ---------------- */
 const selection=()=>ITEMS.filter(i=>state.qty[i.id]>0).map(it=>({it,qty:state.qty[it.id]}));
-const detail=it=>it.id==="huitres"?(state.priciest?"les plus chères":"taille n°"+state.size):(it.note||"");
+const detail=it=>it.id==="huitres"?"taille n°"+state.size+(state.priciest?", les plus chères":""):(it.note||"");
 const qtyText=(it,q)=>it.g?q+" g":it.unit?q+" "+plural(q,...it.unit):String(q);
 function parts(sel){return{tray:layout(sel.filter(s=>!isSauce(s.it))),sauce:sauceLayout(sel.filter(s=>isSauce(s.it)))}}
 function summary(sel){
@@ -428,11 +427,10 @@ function render(){
     li.dataset.on=q>0?"1":"0";if(it.g)li.dataset.g="1";
     $(".q",li).textContent=it.g&&q?q+" g":q;
     $(".minus",li).disabled=q<=0;$(".plus",li).disabled=q>=it.max;
-    $(".u",li).textContent=it.id==="huitres"&&q>0?(state.priciest?"Les plus chères":"Taille n°"+state.size):(it.note?cap(it.note)+" · ":"")+it.hint;
+    $(".u",li).textContent=it.id==="huitres"&&q>0?("Taille n°"+state.size+(state.priciest?" · les plus chères":"")):(it.note?cap(it.note)+" · ":"")+it.hint;
   });
   $(".opts",rows.huitres).inert=!(state.qty.huitres>0);
   document.querySelectorAll("#sizes button").forEach(b=>b.setAttribute("aria-checked",String(+b.dataset.size===state.size)));
-  $("#sizes").dataset.off=state.priciest?"1":"0";
   $("#priciest").checked=state.priciest;
 
   const sel=selection(),pt=parts(sel);
