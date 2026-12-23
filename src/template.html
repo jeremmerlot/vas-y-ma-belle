@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plateau de fruits de mer</title>
+<meta name="claude:search" content="Composeur de plateau de fruits de mer pensé pour iPhone. On ajoute des huîtres (choix de la taille ou les plus chères), crevettes, langoustines, homard, langouste, crabe, tataki de thon, sashimis de saumon, ceviche de sériole, caviar, aïoli et mayonnaise. Un croquis en encre noire et blanche d'un plateau rectangulaire à bord ondulé se remplit d'icônes dessinées à la main, avec les sauces à côté, et s'exporte en PDF pour WhatsApp. Une jauge en haut indique si la quantité suffit pour deux, de « Là y a rien » à « Pour nous ».">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Ardoise d'écailler : glace pâle, encre marine, citron pour l'action, eau profonde pour les états actifs.
+     Une colonne pour iPhone, croquis collé en haut, lignes de menu sans cartes. */
+  --bg:#EAF3F6; --bg-glass:rgba(234,243,246,.9); --surface:#FFFFFF; --ink:#10303F; --muted:#56717E; --line:#C7DAE2;
+  --sea:#0E6F80; --on-sea:#FFFFFF; --sea-soft:rgba(14,111,128,.1); --lemon:#F4C430; --on-lemon:#10303F;
+  --display:"Young Serif",Georgia,serif; --body:"Figtree",-apple-system,system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1B25; --bg-glass:rgba(10,27,37,.9); --surface:#102A38; --ink:#E7F1F4; --muted:#93AEBA; --line:#1F4153;
+  --sea:#5CCBDD; --on-sea:#06222B; --sea-soft:rgba(92,203,221,.16); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0A1B25; --bg-glass:rgba(10,27,37,.9); --surface:#102A38; --ink:#E7F1F4; --muted:#93AEBA; --line:#1F4153;
+  --sea:#5CCBDD; --on-sea:#06222B; --sea-soft:rgba(92,203,221,.16); color-scheme:dark;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 var(--body);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<!--SPRITE-->
+</defs></svg>
+
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px}
+.mini{flex:none;height:128px}
+.mini svg{display:block;height:128px;width:92px;background:#FBFEFE;border:1px solid var(--line);border-radius:14px}
+.top-txt{flex:1;min-width:0}
+.who{margin:0 0 3px;font:600 .74rem/1.2 var(--body);color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.verdict{margin:0;font:400 1.1rem/1.2 var(--display);text-wrap:balance}
+.gauge{position:relative;height:12px;margin:9px 0 7px;border-radius:6px;background:var(--line);overflow:hidden}
+.gauge i{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:6px;background:var(--sea);transition:width .5s cubic-bezier(.3,1.2,.5,1),background .3s}
+.gauge[data-s="4"] i{background:var(--lemon)}
+.gauge b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg)}
+.count{margin:0;color:var(--muted);font-size:.86rem;line-height:1.3}
+.down{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--lemon);color:var(--on-lemon);display:grid;place-items:center}
+</style>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="mini" aria-hidden="true"><svg id="sk-mini" role="img"></svg></div>
+    <div class="top-txt">
+      <h1 class="who">Pour Jeremy et Perrine</h1>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <div class="gauge" id="gauge" role="progressbar" aria-label="Quantité pour deux" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" data-s="0"><i id="gfill"></i><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b></div>
+      <p class="count" id="count"></p>
+    </div>
+    <button class="down" id="goRecap" aria-label="Aller au récapitulatif et au PDF">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 13l7 7 7-7"/></svg>
+    </button>
+  </div>
+</header>
+
+<style>
+main{padding-bottom:8px}
+.list{list-style:none;margin:6px 0 0;padding:0}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ico{width:56px;height:56px;display:block;padding:4px;background:#FBFEFE;border:1px solid var(--line);border-radius:14px;opacity:.38;transition:opacity .25s}
+.row[data-on="1"] .ico{opacity:1}
+.nm{display:flex;flex-direction:column;min-width:0}
+.n{font-weight:700;font-size:1.05rem;line-height:1.2}
+.u{color:var(--muted);font-size:.86rem;line-height:1.25;margin-top:2px}
+.row[data-on="1"] .u{color:var(--sea);font-weight:600}
+.step{display:flex;align-items:center;gap:2px}
+.b{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}
+.b.plus{background:var(--sea);border-color:var(--sea);color:var(--on-sea)}
+.b:disabled{opacity:.3;cursor:default}
+.q{min-width:2.3ch;text-align:center;font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.row[data-g] .q{min-width:4.6ch;font-size:1.05rem}
+.row:not([data-on="1"]) .q{color:var(--muted);font-weight:600}
+.opts{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.row[data-on="1"] .opts{grid-template-rows:1fr}
+.opts-in{overflow:hidden;min-height:0}
+.opts-pad{padding:12px 0 6px}
+.lab{margin:0 0 8px;font-weight:700}
+.lab small{display:block;font-weight:400;color:var(--muted);font-size:.86rem;margin-top:1px}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sizes button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
+.sizes b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.sizes span{font-size:.78rem;color:var(--muted)}
+.sizes button[aria-checked="true"]{border-color:var(--sea);background:var(--sea-soft);box-shadow:inset 0 0 0 1px var(--sea)}
+.sizes button[aria-checked="true"] span{color:var(--ink)}
+.sizes[data-off="1"]{opacity:.4;pointer-events:none}
+.sw{position:relative;display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw-t{flex:1;min-width:0;line-height:1.25}
+.sw-t b{display:block}
+.track{flex:none;position:relative;width:52px;height:32px;border-radius:16px;background:var(--line);transition:background .2s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw input:checked + .track{background:var(--lemon)}
+.sw input:checked + .track::after{transform:translateX(20px)}
+.sw input:focus-visible + .track{outline:3px solid var(--sea);outline-offset:2px}
+.sw:has(input:checked){border-color:var(--lemon);box-shadow:inset 0 0 0 1px var(--lemon)}
+</style>
+<main class="wrap">
+  <ul class="list" id="list"></ul>
+</main>
+
+<style>
+.recap{padding-top:32px;padding-bottom:calc(48px + env(safe-area-inset-bottom));scroll-margin-top:140px}
+.recap h2{font:400 1.5rem/1.15 var(--display);margin:0 0 14px}
+.paper{margin:0;background:#FBFEFE;border:1px solid var(--line);border-radius:22px;padding:8px}
+.paper svg{display:block;width:100%;height:auto;max-height:80vh;margin:0 auto}
+.ticket{list-style:none;margin:18px 0 6px;padding:0}
+.ticket li{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.ticket .nm2{min-width:0}
+.ticket .dots{flex:1;min-width:12px;border-bottom:2px dotted var(--line);transform:translateY(-4px)}
+.ticket b{font-variant-numeric:tabular-nums;text-align:right}
+.ticket .tot{border-top:1.5px solid var(--ink);margin-top:6px;padding-top:10px;font-weight:700}
+.empty-note{color:var(--muted);margin:18px 0 6px}
+.fields{display:grid;gap:16px;margin-top:22px}
+.f{display:grid;gap:6px;font-weight:700}
+.f input,.f textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:12px 14px;font:400 1rem/1.35 var(--body);-webkit-appearance:none;appearance:none}
+.f textarea{resize:vertical;min-height:92px}
+.cta{display:block;width:100%;min-height:58px;margin-top:26px;border:0;border-radius:16px;background:var(--lemon);color:var(--on-lemon);font:800 1.12rem var(--body)}
+.cta:disabled{opacity:.45}
+.ghost{display:block;width:100%;min-height:50px;margin-top:10px;border:1.5px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font-weight:700}
+.ghost:disabled{opacity:.45}
+.hint{margin:12px 0 0;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+<section class="wrap recap" id="recap">
+  <h2>Récapitulatif de mon plateau</h2>
+  <figure class="paper"><svg id="sk-big" role="img" aria-label="Croquis de votre plateau de fruits de mer"></svg></figure>
+  <ul class="ticket" id="ticket"></ul>
+  <p class="empty-note" id="emptyNote" hidden>Là y a rien ma belle</p>
+  <div class="fields">
+    <label class="f" for="f-note">Remarque
+      <textarea id="f-note" rows="3" placeholder="Allergies ou trucs qui te dégoûtent"></textarea>
+    </label>
+  </div>
+  <button class="cta" id="pdf">Partager mon plateau</button>
+  <p class="hint">Dans la fenêtre de partage, choisissez WhatsApp puis Jeremy. Il ira le chercher ce week-end.</p>
+</section>
+
+<style>
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;pointer-events:none;z-index:60;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(6,20,28,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg[hidden]{display:none}
+.sheet{width:100%;max-width:560px;max-height:90%;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet h3{font:400 1.3rem/1.2 var(--display);margin:0 0 6px}
+.sheet p{margin:0 0 14px;color:var(--muted)}
+.sheet img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:#fff;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.sheet textarea{width:100%;min-height:150px;margin-top:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:12px 14px;font:400 1rem/1.4 var(--body)}
+</style>
+<div class="sheet-bg" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+    <h3 id="sheet-t">Envoyer le plateau</h3>
+    <p>Le PDF ne peut pas se partager d'ici. Envoyez le texte sur WhatsApp, ou appuyez longuement sur l'image pour la partager.</p>
+    <img id="sheet-img" alt="Croquis du plateau">
+    <textarea id="sheet-txt" readonly aria-label="Récapitulatif en texte"></textarea>
+    <a class="cta" id="sheet-wa" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;margin-top:14px;min-height:52px">Envoyer le texte sur WhatsApp</a>
+    <button class="ghost" id="sheet-copy">Copier le texte</button>
+    <button class="cta" id="sheet-close" style="margin-top:12px;min-height:52px">Fermer</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(()=>{
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+const INK="#111111";
+
+/* ---------------- Données (modifiable : une ligne par produit) ---------------- */
+const ITEMS=[
+  {id:"huitres",      name:"Huîtres",            hint:"par 3",         step:3, max:60, w:1},
+  {id:"crevettes",    name:"Crevettes",          hint:"par 6",         step:6, max:36, note:"les plus chères", w:1},
+  {id:"langoustines", name:"Langoustines",       hint:"à l'unité",     step:1, max:20, w:2},
+  {id:"homard",       name:"Demi-homard",        hint:"à l'unité",     step:1, max:8, w:6},
+  {id:"langouste",    name:"Langouste",          hint:"à l'unité",     step:1, max:6, w:10},
+  {id:"crabe",        name:"Crabe",              hint:"à l'unité",     step:1, max:6, w:6},
+  {id:"tataki",       name:"Tataki de thon",     hint:"par 100 g",     step:100, max:400, g:1, w:.03},
+  {id:"sashimi",      name:"Sashimis de saumon", hint:"par 100 g",     step:100, max:400, g:1, w:.03},
+  {id:"ceviche",      name:"Ceviche de sériole", hint:"par 100 g",     step:100, max:400, g:1, note:"Côté Mer Style", w:.04},
+  {id:"caviar",       name:"Caviar",             hint:"à la portion",  step:1, max:10, kind:"portion", unit:["portion","portions"], sum:["caviar","caviar"], w:2},
+  {id:"aioli",        name:"Aïoli",              hint:"un pot",        step:1, max:4,  kind:"sauce",   unit:["pot","pots"]},
+  {id:"mayo",         name:"Mayonnaise",         hint:"un pot",        step:1, max:4,  kind:"sauce",   unit:["pot","pots"]}
+];
+/* Jauge « pour deux » : points par unité (estimations, à ajuster) et seuils des paliers */
+const LABELS=["Là y a rien ma belle","On a faim là","Pour deux humains normalement constitués","On s'met bien là","Go crédit Cofinoga"];
+const BOUNDS=[0,18,30,44,58];
+const SIZES=[[5,"Trop petit"],[4,"Très petite"],[3,"Délicieux"],[2,"Très gros"],[1,"Un steak"],[0,"Beurk"]];
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const state={qty:{},size:3,priciest:false,note:""};
+const plural=(n,a,b)=>n>1?b:a;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const isSauce=it=>it.kind==="sauce";
+
+/* ---------------- Aléatoire reproductible (le croquis reste stable) ---------------- */
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const rad=d=>d*Math.PI/180;
+const ringPts=(n,r,a0)=>Array.from({length:n},(_,i)=>{const a=rad(a0+360*i/n);return[Math.cos(a)*r,Math.sin(a)*r]});
+
+/* ---------------- Plateau rectangulaire : bord ondulé, cadre intérieur, glace, citrons ---------------- */
+const TRAY={w:300,h:410,cx:150,cy:205,iw:240,ih:350};
+const VB={x:-12,y:-12,h:434,w0:324,w1:474};
+const SAUCE_X=392;
+function superPts(cx,cy,a,b,n,N){const p=[];for(let i=0;i<N;i++){const t=i/N*2*Math.PI,c=Math.cos(t),s=Math.sin(t);p.push([cx+a*Math.sign(c)*Math.pow(Math.abs(c),2/n),cy+b*Math.sign(s)*Math.pow(Math.abs(s),2/n)])}return p}
+function resample(pts,M){
+  const n=pts.length,Ls=[0];
+  for(let i=1;i<=n;i++){const p=pts[i-1],q=pts[i%n];Ls.push(Ls[i-1]+Math.hypot(q[0]-p[0],q[1]-p[1]))}
+  const tot=Ls[n],out=[];let j=0;
+  for(let k=0;k<M;k++){const t=tot*k/M;while(Ls[j+1]<t)j++;const p=pts[j%n],q=pts[(j+1)%n],f=(t-Ls[j])/((Ls[j+1]-Ls[j])||1);out.push([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f])}
+  return{pts:out,tot};
+}
+function wave(R,amp,wl,phase,noise,r){
+  const P=R.pts,M=P.length;
+  return P.map((p,i)=>{const a=P[(i-1+M)%M],b=P[(i+1)%M],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1,nx=ty/l,ny=-tx/l,s=R.tot*i/M,o=amp*Math.sin(2*Math.PI*s/wl+phase)+(r()-.5)*noise;return[p[0]+nx*o,p[1]+ny*o]});
+}
+function smooth(P){
+  const M=P.length,f=v=>v.toFixed(1);let d=`M${f(P[0][0])} ${f(P[0][1])}`;
+  for(let i=0;i<M;i++){const p0=P[(i-1+M)%M],p1=P[i],p2=P[(i+1)%M],p3=P[(i+2)%M];d+=`C${f(p1[0]+(p2[0]-p0[0])/6)} ${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)} ${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])} ${f(p2[1])}`}
+  return d+"Z";
+}
+let trayCache="";
+function trayMarkup(){
+  if(trayCache)return trayCache;
+  const r=rng(23),line=(d,w,fill)=>`<path d="${d}" fill="${fill||"none"}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const outer=resample(superPts(TRAY.cx,TRAY.cy,150,205,10,900),260),inner=resample(superPts(TRAY.cx,TRAY.cy,133,188,18,900),200);
+  let s=line(smooth(wave(outer,4.4,38,0,1.2,r)),3.6,"#FFFFFF")+line(smooth(wave(outer,4.6,38,.7,1.6,r)),1.3)
+    +line(smooth(wave(inner,1.4,95,0,1.4,r)),2.6)+line(smooth(wave(inner,1.6,110,2,1.6,r)),1.2);
+  for(let i=0;i<22;i++){
+    const cx=34+r()*232,cy=34+r()*342,sz=6+r()*7,nv=4+Math.floor(r()*3),pts=[];
+    for(let k=0;k<nv;k++){const t=k/nv*6.283+r()*.6,rr=sz*(.65+r()*.45);pts.push((cx+Math.cos(t)*rr).toFixed(1)+","+(cy+Math.sin(t)*rr).toFixed(1))}
+    s+=`<polygon points="${pts.join(" ")}" fill="#FFFFFF" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  }
+  [[268,26,14],[34,386,-22]].forEach(([x,y,rot])=>{s+=`<g transform="translate(${x} ${y}) rotate(${rot})"><use href="#i-citron" xlink:href="#i-citron" x="-21" y="-21" width="42" height="42"/></g>`});
+  return trayCache=s;
+}
+
+/* ---------------- Plateau : où va chaque produit (grille dans le rectangle) ---------------- */
+const EF=[0,0,0,0,.92,1,1.05,1.1];
+function slots(n){
+  const cols=n<=2?1:n<=8?2:3,rows=Math.ceil(n/cols),cw=TRAY.iw/cols,ch=TRAY.ih/rows;
+  const max=n<=2?7:n<=4?6:n<=6?5:4,s=Math.min(96,Math.min(cw,ch)/(1.85*EF[max]));
+  const pts=[];
+  for(let i=0;i<n;i++){
+    const row=Math.floor(i/cols),inRow=row===rows-1?n-row*cols:cols,col=i-row*cols;
+    pts.push([TRAY.cx-TRAY.iw/2+(col+.5)*cw+(inRow<cols?(cols-inRow)*cw/2:0),TRAY.cy-TRAY.ih/2+(row+.5)*ch]);
+  }
+  return{pts,s,max};
+}
+function layout(sel){
+  const n=sel.length;if(!n)return[];
+  const{pts,s,max}=slots(n);
+  return sel.map(({it,qty},i)=>{
+    const cn=it.g?qty/100:qty,m=Math.min(max,cn),rho=m<2?0:[0,0,.30,.35,.42,.50,.55,.60][m]*s,r=rng(hash(it.id));
+    const p=m===1?[[0,0]]:m<=4?ringPts(m,rho,m===2?-20:m===3?-90:-45):[[0,0],...ringPts(m-1,rho,-90)];
+    const icons=p.map(([x,y])=>({x:x+(r()-.5)*.12*s,y:y+(r()-.5)*.12*s,rot:(r()-.5)*36,sc:s/64})).sort((a,b)=>a.y-b.y);
+    return{id:it.id,x:pts[i][0],y:pts[i][1],E:rho+s/2,qty:cn,badge:it.g?qty+" g":cn>1?"×"+cn:"",icons};
+  });
+}
+function sauceLayout(sel){
+  const ys=sel.length===1?[TRAY.cy]:[TRAY.cy-80,TRAY.cy+80];
+  return sel.map(({it,qty},i)=>({id:it.id,label:it.name,x:SAUCE_X,y:ys[i]||TRAY.cy,qty,badge:qty>1?"×"+qty:""}));
+}
+function badgeInner(t){
+  const w=16+11*t.length;
+  return `<rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="#FFFFFF" stroke="${INK}" stroke-width="2.2"/><text x="0" y="6.500" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="17" fill="${INK}">${t}</text>`;
+}
+const LABEL_FONT="font-family=\"Georgia,'Times New Roman',serif\" font-style=\"italic\" font-size=\"22\" text-anchor=\"middle\" fill=\"#111111\"";
+
+/* ---------------- Plateau à l'écran (animé) ---------------- */
+function el(n,a={}){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e}
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MINI_H=128;
+function makePlatter(svg,{badges,mini}){
+  svg.innerHTML=trayMarkup()+`<g data-fill></g><g data-sauce></g><text data-empty text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="26" fill="#111111"><tspan x="150" y="198">Ajoutez des</tspan><tspan x="150" y="230">fruits de mer</tspan></text>`;
+  const fill=svg.querySelector("[data-fill]"),sauces=svg.querySelector("[data-sauce]"),empty=svg.querySelector("[data-empty]"),cls=new Map(),sau=new Map();
+  let cur=VB.w0,raf=0;
+  const apply=w=>{cur=w;svg.setAttribute("viewBox",`${VB.x} ${VB.y} ${w} ${VB.h}`);if(mini)svg.style.width=(MINI_H*w/VB.h)+"px";else svg.style.aspectRatio=`${w}/${VB.h}`};
+  apply(cur);
+  function goto(w){
+    cancelAnimationFrame(raf);
+    if(reduced||w===cur){apply(w);return}
+    const from=cur,t0=performance.now();
+    const step=t=>{const k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);apply(from+(w-from)*e);if(k<1)raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);
+  }
+  const tf=(x,y,r,s)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+  return function update(L,S){
+    empty.style.display=L.length||S.length?"none":"";
+    goto(S.length?VB.w1:VB.w0);
+    const seen=new Set();
+    L.forEach(c=>{
+      seen.add(c.id);
+      let o=cls.get(c.id);
+      const pos=`translate(${c.x}px,${c.y}px)`;
+      if(!o){const g=el("g",{class:"cl"});g.style.transform=pos;fill.appendChild(g);g.animate([{opacity:0},{opacity:1}],{duration:250});o={g,ic:[],bd:null};cls.set(c.id,o)}
+      else o.g.style.transform=pos;
+      c.icons.forEach((i,k)=>{
+        const t=tf(i.x.toFixed(1),i.y.toFixed(1),i.rot.toFixed(1),i.sc.toFixed(3));
+        let e=o.ic[k];
+        if(!e){e=el("g",{class:"ic"});e.appendChild(el("use",{href:"#i-"+c.id,x:-32,y:-32,width:64,height:64}));e.style.transform=t;o.g.appendChild(e);o.ic[k]=e;
+          e.animate([{transform:tf(i.x,i.y,i.rot,.01),opacity:0},{transform:t,opacity:1}],{duration:380,easing:"cubic-bezier(.3,1.5,.5,1)"})}
+        else e.style.transform=t;
+      });
+      while(o.ic.length>c.icons.length){const e=o.ic.pop();const a=e.animate([{opacity:1},{opacity:0}],{duration:160});a.onfinish=()=>e.remove()}
+      if(badges){
+        if(!o.bd){o.bd=el("g",{class:"bd"});o.g.appendChild(o.bd)}
+        o.bd.style.display=c.badge?"":"none";
+        if(c.badge){o.bd.innerHTML=badgeInner(c.badge);o.bd.style.transform=`translate(${c.E*.62}px,${-c.E*.62}px)`}
+      }
+    });
+    for(const[id,o]of cls)if(!seen.has(id)){cls.delete(id);const a=o.g.animate([{opacity:1},{opacity:0}],{duration:200});a.onfinish=()=>o.g.remove()}
+    const seenS=new Set();
+    S.forEach(c=>{
+      seenS.add(c.id);
+      let o=sau.get(c.id);const pos=`translate(${c.x}px,${c.y}px)`;
+      if(!o){const g=el("g",{class:"cl"});g.style.transform=pos;
+        g.innerHTML=`<use href="#i-${c.id}" x="-36" y="-36" width="72" height="72"/><text x="0" y="58" ${LABEL_FONT}></text><g class="sb"></g>`;
+        g.querySelector("text").textContent=c.label;sauces.appendChild(g);g.animate([{opacity:0,transform:pos+" scale(.6)"},{opacity:1,transform:pos+" scale(1)"}],{duration:380,easing:"cubic-bezier(.3,1.4,.5,1)"});o={g};sau.set(c.id,o)}
+      else o.g.style.transform=pos;
+      const b=o.g.querySelector(".sb");b.style.display=c.badge?"":"none";
+      if(c.badge){b.innerHTML=badgeInner(c.badge);b.setAttribute("transform","translate(28 -36)")}
+    });
+    for(const[id,o]of sau)if(!seenS.has(id)){sau.delete(id);const a=o.g.animate([{opacity:1},{opacity:0}],{duration:200});a.onfinish=()=>o.g.remove()}
+  };
+}
+const styleEl=document.createElement("style");
+styleEl.textContent=".cl,.ic{transition:transform .5s cubic-bezier(.3,1.25,.5,1)}";
+document.head.appendChild(styleEl);
+
+/* ---------------- Export : croquis net pour le PDF ---------------- */
+function exportSVG(H,L,S){
+  const w=S.length?VB.w1:VB.w0,W=Math.round(H*w/VB.h);let g="";
+  for(const c of L){
+    g+=`<g transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})">`;
+    for(const i of c.icons)g+=`<g transform="translate(${i.x.toFixed(1)} ${i.y.toFixed(1)}) rotate(${i.rot.toFixed(1)}) scale(${i.sc.toFixed(3)})"><use href="#i-${c.id}" xlink:href="#i-${c.id}" x="-32" y="-32" width="64" height="64"/></g>`;
+    if(c.badge)g+=`<g transform="translate(${(c.E*.62).toFixed(1)} ${(-c.E*.62).toFixed(1)})">${badgeInner(c.badge)}</g>`;
+    g+="</g>";
+  }
+  for(const c of S){
+    g+=`<g transform="translate(${c.x} ${c.y})"><use href="#i-${c.id}" xlink:href="#i-${c.id}" x="-36" y="-36" width="72" height="72"/><text x="0" y="58" ${LABEL_FONT}>${c.label}</text>`;
+    if(c.badge)g+=`<g transform="translate(28 -36)">${badgeInner(c.badge)}</g>`;
+    g+="</g>";
+  }
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="${VB.x} ${VB.y} ${w} ${VB.h}"><defs>${$("#sprite").innerHTML.replace(/<\/?defs>/g,"")}</defs><rect x="${VB.x}" y="${VB.y}" width="${w}" height="${VB.h}" fill="#FFFFFF"/>${trayMarkup()}${g}</svg>`;
+  return{svg,W,H};
+}
+function svgToJpeg({svg,W,H}){
+  return new Promise((ok,ko)=>{
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);ok({url:c.toDataURL("image/jpeg",.92),W,H})};
+    img.onerror=()=>ko(new Error("Croquis illisible"));
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  });
+}
+
+/* ---------------- Contenu du plateau ---------------- */
+const selection=()=>ITEMS.filter(i=>state.qty[i.id]>0).map(it=>({it,qty:state.qty[it.id]}));
+const detail=it=>it.id==="huitres"?(state.priciest?"les plus chères":"taille n°"+state.size):(it.note||"");
+const qtyText=(it,q)=>it.g?q+" g":it.unit?q+" "+plural(q,...it.unit):String(q);
+function parts(sel){return{tray:layout(sel.filter(s=>!isSauce(s.it))),sauce:sauceLayout(sel.filter(s=>isSauce(s.it)))}}
+function summary(sel){
+  const p=[],pieces=sel.filter(s=>!s.it.kind&&!s.it.g).reduce((a,s)=>a+s.qty,0),grams=sel.filter(s=>s.it.g).reduce((a,s)=>a+s.qty,0);
+  if(pieces)p.push(pieces+" "+plural(pieces,"pièce","pièces"));
+  if(grams)p.push(grams+" g de poisson");
+  sel.filter(s=>s.it.kind==="portion").forEach(s=>p.push(s.qty+" "+plural(s.qty,...s.it.sum)));
+  const sa=sel.filter(s=>isSauce(s.it)).reduce((a,s)=>a+s.qty,0);
+  if(sa)p.push(sa+" "+plural(sa,"sauce","sauces"));
+  return p.join(" + ");
+}
+function gaugeOf(sel){
+  const pts=sel.reduce((a,s)=>a+s.qty*(s.it.w||0),0);
+  if(sel.some(s=>(s.it.id==="homard"||s.it.id==="caviar")&&s.qty>0))return{step:4,pct:100};
+  if(pts<=0)return{step:0,pct:0};
+  const step=1+[18,30,44].filter(x=>pts>=x).length,z=step-1,f=Math.min(1,(pts-BOUNDS[z])/(BOUNDS[z+1]-BOUNDS[z]));
+  return{step,pct:Math.round((z+f)/4*100)};
+}
+function recapText(){
+  const sel=selection();
+  let t="Plateau de fruits de mer\nPour Jeremy et Perrine\n\n";
+  sel.forEach(({it,qty})=>{const d=detail(it);t+="- "+it.name+" : "+qtyText(it,qty)+(d?" ("+d+")":"")+"\n"});
+  if(state.note.trim())t+="\nRemarque : "+state.note.trim()+"\n";
+  return t;
+}
+
+/* ---------------- Interface ---------------- */
+const rows={};
+const plusSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>';
+const minusSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+function buildRows(){
+  const ul=$("#list");
+  ITEMS.forEach(it=>{
+    const li=document.createElement("li");li.className="row";li.dataset.id=it.id;
+    li.innerHTML=`<svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${it.id}"/></svg>
+<div class="nm"><span class="n"></span><span class="u"></span></div>
+<div class="step"><button class="b minus" aria-label="Retirer : ${it.name}">${minusSvg}</button><output class="q">0</output><button class="b plus" aria-label="Ajouter : ${it.name}">${plusSvg}</button></div>`;
+    $(".n",li).textContent=it.name;
+    if(it.id==="huitres"){
+      const o=document.createElement("div");o.className="opts";
+      o.innerHTML=`<div class="opts-in"><div class="opts-pad">
+<p class="lab" id="size-l">Quelle taille ?<small>Plus le numéro est petit, plus l'huître est grosse.</small></p>
+<div class="sizes" id="sizes" role="radiogroup" aria-labelledby="size-l">${SIZES.map(([n,l])=>`<button type="button" role="radio" aria-checked="false" data-size="${n}"><b>n°${n}</b><span>${l}</span></button>`).join("")}</div>
+<label class="sw"><span class="sw-t"><b>Je veux les huîtres les plus chères</b></span><input type="checkbox" role="switch" id="priciest"><span class="track"></span></label>
+</div></div>`;
+      li.appendChild(o);
+    }
+    ul.appendChild(li);rows[it.id]=li;
+  });
+}
+const miniUp=makePlatter($("#sk-mini"),{badges:false,mini:true}),bigUp=makePlatter($("#sk-big"),{badges:true,mini:false});
+function render(){
+  ITEMS.forEach(it=>{
+    const li=rows[it.id],q=state.qty[it.id]||0;
+    li.dataset.on=q>0?"1":"0";if(it.g)li.dataset.g="1";
+    $(".q",li).textContent=it.g&&q?q+" g":q;
+    $(".minus",li).disabled=q<=0;$(".plus",li).disabled=q>=it.max;
+    $(".u",li).textContent=it.id==="huitres"&&q>0?(state.priciest?"Les plus chères":"Taille n°"+state.size):(it.note?cap(it.note)+" · ":"")+it.hint;
+  });
+  $(".opts",rows.huitres).inert=!(state.qty.huitres>0);
+  document.querySelectorAll("#sizes button").forEach(b=>b.setAttribute("aria-checked",String(+b.dataset.size===state.size)));
+  $("#sizes").dataset.off=state.priciest?"1":"0";
+  $("#priciest").checked=state.priciest;
+
+  const sel=selection(),pt=parts(sel);
+  miniUp(pt.tray,pt.sauce);bigUp(pt.tray,pt.sauce);
+  $("#count").textContent=sel.length?summary(sel):"Plateau vide";
+  const t=$("#ticket");t.innerHTML="";
+  sel.forEach(({it,qty})=>{
+    const li=document.createElement("li"),d=detail(it);
+    li.innerHTML='<span class="nm2"></span><span class="dots"></span><b></b>';
+    li.firstChild.textContent=it.name+(d?" ("+d+")":"");li.lastChild.textContent=qtyText(it,qty);t.appendChild(li);
+  });
+  if(sel.length){const li=document.createElement("li");li.className="tot";li.innerHTML='<span>Total</span><span class="dots"></span><b></b>';li.lastChild.textContent=summary(sel);t.appendChild(li)}
+  $("#emptyNote").hidden=sel.length>0;
+  $("#recap h2").textContent=sel.length?"Regarde moi cette beauté":"Récapitulatif de mon plateau";
+  $("#pdf").disabled=!sel.length;
+  const g=gaugeOf(sel);
+  $("#verdict").textContent=LABELS[g.step];$("#gfill").style.width=g.pct+"%";
+  const gg=$("#gauge");gg.dataset.s=g.step;gg.setAttribute("aria-valuenow",g.step);gg.setAttribute("aria-valuetext",LABELS[g.step]);
+  schedulePrep();
+}
+
+/* ---------------- PDF ---------------- */
+const safe=s=>String(s).replace(/[^\u0020-\u00FF\u2019\u20AC]/g,"").replace(/\u2019/g,"'");
+async function makePdf(){
+  const sel=selection(),pt=parts(sel);
+  const img=await svgToJpeg(exportSVG(1800,pt.tray,pt.sauce));
+  const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=18,n=sel.length;
+  const note=safe(state.note.trim()),rowH=n>9?6.3:n>7?7:7.6,noteH=note?20:4;
+  doc.setFillColor(17,17,17);doc.rect(M,15,18,1.6,"F");
+  doc.setTextColor(17,17,17);doc.setFont("helvetica","bold");doc.setFontSize(24);doc.text("Plateau de fruits de mer",M,28);
+  doc.setFont("helvetica","normal");doc.setFontSize(11.5);doc.setTextColor(90,90,90);
+  doc.text("Pour Jeremy et Perrine",M,36);
+  const d=new Date(),dd=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  doc.text("Composé le "+dd,W-M,36,{align:"right"});
+  const asp=img.W/img.H,maxH=Math.min(134,297-41-11-n*rowH-13-noteH-12),ih=Math.min(maxH,(W-2*M)/asp),iw=ih*asp;
+  doc.addImage(img.url,"JPEG",(W-iw)/2,41,iw,ih);
+  let y=41+ih+11;
+  doc.setDrawColor(17,17,17);doc.setLineWidth(.4);doc.line(M,y-6.5,W-M,y-6.5);
+  doc.setFontSize(12.5);
+  sel.forEach(({it,qty})=>{
+    const dt=detail(it),label=it.name+(dt?" - "+dt:""),q=qtyText(it,qty);
+    doc.setFont("helvetica","normal");doc.setTextColor(17,17,17);doc.text(safe(label),M,y);const lw=doc.getTextWidth(safe(label));
+    doc.setFont("helvetica","bold");doc.text(q,W-M,y,{align:"right"});const qw=doc.getTextWidth(q);
+    doc.setDrawColor(140,140,140);doc.setLineWidth(.45);doc.setLineCap("round");doc.setLineDashPattern([.05,1.5],0);
+    doc.line(M+lw+3,y-.7,W-M-qw-3,y-.7);doc.setLineDashPattern([],0);
+    y+=rowH;
+  });
+  doc.setDrawColor(17,17,17);doc.setLineWidth(.4);doc.line(M,y-3.5,W-M,y-3.5);
+  doc.setFont("helvetica","bold");doc.setFontSize(12.5);doc.setTextColor(17,17,17);doc.text("Total",M,y+3);doc.text(summary(sel),W-M,y+3,{align:"right"});
+  y+=13;
+  if(note){
+    doc.setFontSize(11);doc.setFont("helvetica","bold");doc.text("Remarque",M,y);
+    doc.setFont("helvetica","normal");doc.setTextColor(60,60,60);
+    doc.text(doc.splitTextToSize(note,W-2*M).slice(0,5),M,y+5.5);
+  }
+  return doc.output("blob");
+}
+let prep={key:"",blob:null},prepTimer=0;
+const keyOf=()=>JSON.stringify(state);
+function schedulePrep(){
+  clearTimeout(prepTimer);
+  if(!selection().length||!window.jspdf)return;
+  prepTimer=setTimeout(async()=>{const k=keyOf();try{const b=await makePdf();if(k===keyOf())prep={key:k,blob:b}}catch(e){}},900);
+}
+let dl=null;
+if(window.claude&&window.claude.use){window.claude.use("downloads").then(x=>{dl=x||null}).catch(()=>{})}
+const toastEl=$("#toast");let toastT=0;
+function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("on"),3200)}
+async function copyText(){
+  try{await navigator.clipboard.writeText(recapText());toast("Récapitulatif copié");return true}catch(e){return false}
+}
+async function openSheet(){
+  const pt=parts(selection());
+  try{$("#sheet-img").src=(await svgToJpeg(exportSVG(1100,pt.tray,pt.sauce))).url}catch(e){}
+  const rt=recapText();$("#sheet-txt").value=rt;$("#sheet-wa").href="https://wa.me/?text="+encodeURIComponent(rt);$("#sheet").hidden=false;
+}
+async function exportPdf(){
+  const btn=$("#pdf"),label=btn.textContent;
+  if(!window.jspdf){toast("Le PDF n'est pas disponible hors connexion");return}
+  btn.disabled=true;btn.textContent="Préparation du PDF…";
+  try{
+    const k=keyOf();const blob=prep.key===k&&prep.blob?prep.blob:await makePdf();
+    const fname="Plateau fruits de mer.pdf";
+    const file=new File([blob],fname,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:"Plateau de fruits de mer"});return}catch(e){if(e&&e.name==="AbortError")return}
+    }
+    if(dl){
+      try{await dl.save({filename:fname,data:blob});return}
+      catch(e){if(e&&e.code==="declined")return}
+    }
+    const framed=window.self!==window.top;
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
+    if(framed)await openSheet();else toast("PDF enregistré. Ouvrez WhatsApp pour l'envoyer.");
+  }catch(e){toast("Le PDF n'a pas pu être créé. Réessayez.")}
+  finally{btn.textContent=label;btn.disabled=!selection().length}
+}
+
+/* ---------------- Événements ---------------- */
+$("#list").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const li=b.closest(".row");
+  if(b.dataset.size!==undefined){state.size=+b.dataset.size;render();return}
+  if(!li)return;
+  const it=byId[li.dataset.id],q=state.qty[it.id]||0;
+  if(b.classList.contains("plus"))state.qty[it.id]=Math.min(it.max,q+it.step);
+  else if(b.classList.contains("minus"))state.qty[it.id]=Math.max(0,q-it.step);
+  else return;
+  if(!state.qty[it.id])delete state.qty[it.id];
+  render();
+});
+$("#list").addEventListener("change",e=>{if(e.target.id==="priciest"){state.priciest=e.target.checked;render()}});
+$("#f-note").addEventListener("input",e=>{state.note=e.target.value;schedulePrep()});
+$("#goRecap").addEventListener("click",()=>$("#recap").scrollIntoView({behavior:"smooth",block:"start"}));
+$("#pdf").addEventListener("click",exportPdf);
+$("#sheet-copy").addEventListener("click",async()=>{if(!await copyText()){const t=$("#sheet-txt");t.focus();t.select();toast("Texte sélectionné : appuyez sur Copier")}});
+$("#sheet-close").addEventListener("click",()=>{$("#sheet").hidden=true});
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("#sheet").hidden=true});
+
+/* ---------------- Démarrage et mémoire entre deux versions ---------------- */
+function boot(d){
+  if(d&&typeof d==="object"){
+    if(d.qty&&typeof d.qty==="object"){state.qty={};for(const id in byId){const n0=Math.floor(+d.qty[id]),n=byId[id].g?Math.round(n0/byId[id].step)*byId[id].step:n0;if(n>0)state.qty[id]=Math.min(n,byId[id].max)}}
+    if(SIZES.some(s=>s[0]===d.size))state.size=d.size;
+    if(typeof d.priciest==="boolean")state.priciest=d.priciest;
+    if(typeof d.note==="string")state.note=d.note.slice(0,500);
+  }
+  buildRows();
+  $("#f-note").value=state.note;
+  render();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>JSON.parse(JSON.stringify(state)));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data?hot.data:{});
+})();
+</script>
+</body>
+</html>
