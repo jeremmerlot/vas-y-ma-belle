@@ -395,7 +395,7 @@ function summary(sel){
 }
 function gaugeOf(sel){
   const pts=sel.reduce((a,s)=>a+s.qty*(s.it.w||0),0);
-  if(sel.some(s=>(s.it.id==="homard"||s.it.id==="caviar")&&s.qty>0))return{step:4,pct:100};
+  if(sel.some(s=>["homard","langouste","caviar"].includes(s.it.id)&&s.qty>0))return{step:4,pct:100};
   if(pts<=0)return{step:0,pct:0};
   const step=1+[18,30,44].filter(x=>pts>=x).length,z=step-1,f=Math.min(1,(pts-BOUNDS[z])/(BOUNDS[z+1]-BOUNDS[z]));
   return{step,pct:Math.round((z+f)/4*100)};

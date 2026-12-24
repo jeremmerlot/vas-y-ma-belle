@@ -7,7 +7,7 @@ Page web pensée pour iPhone, pour composer un plateau de fruits de mer pour Jer
 - Tataki de thon, sashimis de saumon et ceviche de sériole (Côté Mer Style), au poids, par 100 g
 - Caviar, aïoli et mayonnaise
 - Croquis noir et blanc d'un plateau rectangulaire à bord ondulé, qui se remplit des icônes choisies, avec les sauces à côté
-- Jauge en haut : « Là y a rien ma belle », « On a faim là », « Pour deux humains normalement constitués », « Là on parle. », « Go crédit Cofinoga » (le demi-homard et le caviar mènent directement au dernier palier)
+- Jauge en haut : « Là y a rien ma belle », « On a faim là », « Pour deux humains normalement constitués », « Là on parle. », « Go crédit Cofinoga » (le demi-homard, la langouste et le caviar mènent directement au dernier palier)
 - Bouton « Partager mon plateau » : génère un PDF et ouvre la feuille de partage de l'iPhone (WhatsApp)
 
 ## Utilisation
