@@ -12,16 +12,16 @@
   /* Ardoise d'écailler : glace pâle, encre marine, citron pour l'action, eau profonde pour les états actifs.
      Une colonne pour iPhone, croquis collé en haut, lignes de menu sans cartes. */
   --bg:#EAF3F6; --bg-glass:rgba(234,243,246,.9); --surface:#FFFFFF; --ink:#10303F; --muted:#56717E; --line:#C7DAE2;
-  --sea:#0E6F80; --on-sea:#FFFFFF; --sea-soft:rgba(14,111,128,.1); --lemon:#F4C430; --on-lemon:#10303F;
+  --alert:#C0261B; --sea:#0E6F80; --on-sea:#FFFFFF; --sea-soft:rgba(14,111,128,.1); --lemon:#F4C430; --on-lemon:#10303F;
   --display:"Young Serif",Georgia,serif; --body:"Figtree",-apple-system,system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0A1B25; --bg-glass:rgba(10,27,37,.9); --surface:#102A38; --ink:#E7F1F4; --muted:#93AEBA; --line:#1F4153;
-  --sea:#5CCBDD; --on-sea:#06222B; --sea-soft:rgba(92,203,221,.16); color-scheme:dark;}}
+  --alert:#FF7A6E; --sea:#5CCBDD; --on-sea:#06222B; --sea-soft:rgba(92,203,221,.16); color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#0A1B25; --bg-glass:rgba(10,27,37,.9); --surface:#102A38; --ink:#E7F1F4; --muted:#93AEBA; --line:#1F4153;
-  --sea:#5CCBDD; --on-sea:#06222B; --sea-soft:rgba(92,203,221,.16); color-scheme:dark;}
+  --alert:#FF7A6E; --sea:#5CCBDD; --on-sea:#06222B; --sea-soft:rgba(92,203,221,.16); color-scheme:dark;}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 var(--body);-webkit-tap-highlight-color:transparent}
@@ -63,6 +63,8 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 .gauge[data-s="4"] i{background:var(--lemon)}
 .gauge b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg)}
 .count{margin:0;color:var(--muted);font-size:.86rem;line-height:1.3}
+.verdict[data-hot="1"]{color:var(--alert)}
+.count a{display:inline-flex;align-items:center;min-height:44px;color:var(--sea);font-weight:800;font-size:1.02rem;text-decoration:none}
 .down{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--lemon);color:var(--on-lemon);display:grid;place-items:center}
 </style>
 <header class="top">
@@ -208,6 +210,7 @@ const ITEMS=[
   {id:"mayo",         name:"Mayonnaise",         hint:"un pot",        step:1, max:4,  kind:"sauce",   unit:["pot","pots"]}
 ];
 /* Jauge « pour deux » : points par unité (estimations, à ajuster) et seuils des paliers */
+const COFI="https://www.cofidis.fr/fr/index.html?bppartnerid=GOOGLPMAX&at_medium=sl&at_campaign=HorsMarque&at_creation=Cofidis_Pmax&at_format=SEA&at_variant=0&at_campaigngroup=google&at_platform=google&at_term=&gad_source=1&gad_campaignid=19630794886&gbraid=0AAAAAD_b3BzfbO7poSvc7kY_98gCAa6bX&gclid=Cj0KCQiAorPZBhDGARIsALE1dIZSUSoxC7xi4qXmJ7xZ7yU3diXH1lCqw8O-nO0wtWWwujkcgr8QKpoaAsErEALw_wcB";
 const LABELS=["Là y a rien ma belle","On a faim là","Pour deux humains normalement constitués","Ça devient excitant","Go crédit Cofinoga"];
 const BOUNDS=[0,18,30,44,58];
 const SIZES=[[5,"Trop petit"],[4,"Très petite"],[3,"Délicieux"],[2,"Très gros"],[1,"Un steak"],[0,"Beurk"]];
@@ -459,7 +462,8 @@ function render(){
   $("#recap h2").textContent=sel.length?"Regarde moi cette beauté":"Récapitulatif de mon plateau";
   $("#pdf").disabled=!sel.length;
   const g=gaugeOf(sel);
-  $("#verdict").textContent=LABELS[g.step];$("#gfill").style.width=g.pct+"%";
+  $("#verdict").textContent=LABELS[g.step];$("#verdict").dataset.hot=g.step===4?"1":"0";$("#gfill").style.width=g.pct+"%";
+  if(g.step===4){const c=$("#count");if(!c.querySelector("a")){const a=document.createElement("a");a.href=COFI;a.target="_blank";a.rel="noopener noreferrer";a.textContent="👉Cliquer ici👈";c.textContent="";c.appendChild(a)}}
   const gg=$("#gauge");gg.dataset.s=g.step;gg.setAttribute("aria-valuenow",g.step);gg.setAttribute("aria-valuetext",LABELS[g.step]);
   schedulePrep();
 }
